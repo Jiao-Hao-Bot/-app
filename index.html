@@ -318,12 +318,12 @@ main{padding:0 14px calc(108px + env(safe-area-inset-bottom, 0px));margin-top:-3
       <div class="card">
         <div class="card-title">
           <h2>查财报</h2>
-          <span class="hint">巨潮 / 披露易</span>
+          <span class="hint">交易所公告 / 披露易</span>
         </div>
         <input class="fin-input" id="finSearch" placeholder="搜公司名或代码，如 金山办公 / 688111">
         <div id="finList"></div>
         <div class="fin-note">
-          抖音（字节跳动）、小红书、大疆未上市，没有公开财报；华为虽未上市，官网每年发布年度报告。
+          沪深两所官网直接接受股票代码，年报在「定期报告」里。<br>抖音（字节跳动）、小红书、大疆未上市，没有公开财报；华为未上市但官网每年发年度报告。
         </div>
       </div>
 
@@ -363,7 +363,7 @@ main{padding:0 14px calc(108px + env(safe-area-inset-bottom, 0px));margin-top:-3
       </div>
 
       <div class="card">
-        <div class="card-title"><h2>数据</h2><span class="hint">v4 · 本地存储</span></div>
+        <div class="card-title"><h2>数据</h2><span class="hint">v5 · 本地存储</span></div>
         <div class="row-btns">
           <button class="btn-ghost" id="btnExport">导出备份</button>
           <button class="btn-ghost danger" id="btnReset">清空重来</button>
@@ -737,11 +737,21 @@ const FILINGS = [
   ["知乎",     "02390", "HK", "知乎"]
 ];
 
+function filingSite(code, market){
+  if(market === "HK") return "披露易";
+  return code[0] === "6" ? "上交所" : "深交所";
+}
+
 function filingUrl(code, market){
-  if(market === "A"){
-    return "https://www.cninfo.com.cn/new/fulltextSearch?keyWord=" + encodeURIComponent(code);
+  if(market === "HK"){
+    return "https://www1.hkexnews.hk/search/titlesearch.xhtml?lang=zh";
   }
-  return "https://www1.hkexnews.hk/search/titlesearch.xhtml?lang=zh";
+  if(code[0] === "6"){
+    // 上交所：公司页，含「公司公告」区
+    return "http://www.sse.com.cn/assortment/stock/list/info/company/index.shtml?COMPANY_CODE=" + code;
+  }
+  // 深交所：公司页，含「信息披露公告 → 定期报告」
+  return "http://www.szse.cn/certificate/individual/index.html?code=" + code;
 }
 
 function copyText(text){
@@ -777,7 +787,7 @@ function renderFilings(){
                     '<button class="fin-copy">复制</button><button class="fin-go">打开 ›</button>';
     row.querySelector(".fin-nm").textContent = name;
     row.querySelector(".fin-meta").textContent =
-      `${code} · ${product} · ${market === "A" ? "巨潮" : "披露易"}`;
+      `${code} · ${product} · ${filingSite(code, market)}`;
 
     const copyBtn = row.querySelector(".fin-copy");
     if(market === "A"){
@@ -792,8 +802,8 @@ function renderFilings(){
 
     row.querySelector(".fin-go").addEventListener("click", () => {
       window.open(filingUrl(code, market), "_blank");
-      if(market === "A") toast(`已打开巨潮，搜索词 ${code}`);
-      else toast(`披露易已打开，粘贴 ${code} 即可`);
+      if(market === "HK") toast(`披露易已打开，粘贴 ${code} 即可`);
+      else toast(`已打开${filingSite(code, market)}公告页`);
     });
     wrap.appendChild(row);
   });

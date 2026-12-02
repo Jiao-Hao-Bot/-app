@@ -1,4 +1,4 @@
-const CACHE = "study-v4";
+const CACHE = "study-v5";
 
 // 只预缓存不会变的东西。index.html 走网络优先，不然改了永远不会生效。
 const ASSETS = ["./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
