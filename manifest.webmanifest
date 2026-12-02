@@ -1,7 +1,7 @@
 {
-  "name": "学习打卡 · AI 应用工程师",
+  "name": "学习打卡 · AI 应用工程师 + 投资",
   "short_name": "学习打卡",
-  "description": "按学习路线打卡，记录每天学了多久。",
+  "description": "AI 主线 + 投资副线，按学习路线打卡并记录每天学习时长。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

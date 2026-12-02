@@ -199,6 +199,45 @@ main{padding:0 14px calc(108px + env(safe-area-inset-bottom, 0px));margin-top:-3
 
 .sec-label{font-size:12px;color:var(--sub);font-weight:600;margin:4px 6px 8px}
 
+/* ---------- 新增：模块手册 ---------- */
+.guide-slot{margin-bottom:10px}
+.guide-toggle{
+  width:100%;text-align:left;padding:11px 13px;border-radius:13px;
+  background:rgba(16,185,129,.10);color:#0E9F6E;font-size:12.5px;font-weight:700;
+}
+.guide-toggle::before{content:"\25B8  "}
+.guide-toggle.open::before{content:"\25BE  "}
+.guide{
+  margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--bg);
+  font-size:13px;line-height:1.6;
+}
+.guide-h{font-size:12px;font-weight:700;color:var(--brand);margin:10px 0 4px}
+.guide-h:first-child{margin-top:0}
+.guide-list{margin:0;padding-left:18px;color:var(--sub)}
+.guide-list li{margin:3px 0}
+
+/* ---------- 新增：查财报 ---------- */
+.fin-input{
+  width:100%;border:0;border-radius:13px;padding:12px 14px;margin-bottom:10px;
+  background:var(--bg);color:var(--ink);font-size:16px;outline:none;
+}
+.fin-input::placeholder{color:var(--sub)}
+.fin{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 0;border-top:1px solid var(--line);
+}
+.fin:first-child{border-top:0}
+.fin-nm{flex:1;min-width:0;font-size:14px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-meta{font-size:11px;color:var(--sub);flex:0 0 auto}
+.fin-go{font-size:11px;font-weight:700;color:var(--brand);flex:0 0 auto}
+.fin-copy{
+  font-size:11px;font-weight:700;color:var(--sub);background:var(--bg);
+  padding:5px 9px;border-radius:9px;flex:0 0 auto;
+}
+.fin-copy:active{background:rgba(79,70,229,.12);color:var(--brand)}
+.fin-note{font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.5}
+
 /* ---------- 新增：双线切换 ---------- */
 .seg{display:flex;gap:6px;background:var(--card);border-radius:16px;padding:5px;box-shadow:var(--shadow);margin-bottom:12px}
 .seg button{
@@ -278,6 +317,18 @@ main{padding:0 14px calc(108px + env(safe-area-inset-bottom, 0px));margin-top:-3
 
       <div class="card">
         <div class="card-title">
+          <h2>查财报</h2>
+          <span class="hint">巨潮 / 披露易</span>
+        </div>
+        <input class="fin-input" id="finSearch" placeholder="搜公司名或代码，如 金山办公 / 688111">
+        <div id="finList"></div>
+        <div class="fin-note">
+          抖音（字节跳动）、小红书、大疆未上市，没有公开财报；华为虽未上市，官网每年发布年度报告。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
           <h2>最近记录</h2>
           <span class="hint">最近 5 天</span>
         </div>
@@ -312,7 +363,7 @@ main{padding:0 14px calc(108px + env(safe-area-inset-bottom, 0px));margin-top:-3
       </div>
 
       <div class="card">
-        <div class="card-title"><h2>数据</h2><span class="hint">存在手机本地</span></div>
+        <div class="card-title"><h2>数据</h2><span class="hint">v4 · 本地存储</span></div>
         <div class="row-btns">
           <button class="btn-ghost" id="btnExport">导出备份</button>
           <button class="btn-ghost danger" id="btnReset">清空重来</button>
@@ -488,6 +539,265 @@ const TRACKS = [
   }
 ];
 
+/* =========================================================
+   投资线每个模块的练习手册：方法 / 自检 / 实践 / 别踩
+   ========================================================= */
+const GUIDES = {
+  1: {
+    method: [
+      "别通读年报。按「找异常」的 7 步扫，每步 30 秒：",
+      "① 经营现金流 ÷ 归母净利（4 年）< 0.8 → 危险",
+      "② 应收增速 > 营收增速 → 在赊账冲量",
+      "③ 存货增速 > 营收增速 → 货卖不动",
+      "④ 有息负债 ÷ 净资产 > 1 → 问清为什么",
+      "⑤ 商誉 ÷ 净资产 > 30% → 雷区",
+      "⑥ 毛利率 4 年持续下滑 → 竞争加剧",
+      "⑦ 少数股东损益占比大 → 利润不全属于你",
+      "扫完再回原文，顺序：主要会计数据 → MD&A（看管理层强调什么、回避什么）→ 三张表 → 附注（账龄 / 存货 / 商誉）",
+      "一句话记住：净利润是观点，现金流是事实。"
+    ],
+    check: [
+      "任选一家，30 分钟讲清四件事：靠什么赚钱 / 钱收回来了吗 / 有无隐性负债 / 利润多少来自主营",
+      "说出 1 个「我原以为 X，实际是 Y」——说不出，说明你在验证印象，不是在读财报",
+      "能用 stocklab.py 拉 5 家数据，并指出 1 家被筛掉的原因"
+    ],
+    practice: [
+      "每周 2 家，各填一张「一页纸」",
+      "回巨潮资讯网下载年报，核对 3 个数字：营收 / 经营现金流净额 / 资产负债率",
+      "写 200 字链条：谁付钱 → 主要成本 → 多久回款"
+    ],
+    pitfall: [
+      "只看净利润增长，不看现金流",
+      "把应付账款多当负债高——那是占款能力，不是欠债",
+      "用行情软件的财务评分代替自己判断（黑箱）"
+    ]
+  },
+  2: {
+    method: [
+      "核心动作不是算 DCF，是反向 DCF：问「当前价格要求公司做到什么」。",
+      "① 取当前市值",
+      "② 设未来 10 年自由现金流增速 g、永续 2.5%、折现率 9%",
+      "③ 反解 g：让 DCF 结果 = 当前市值",
+      "④ 三问：这个 g 现实吗？过去 5 年实际多少？行业天花板支持 10 年吗？",
+      "你判断的可持续增速 < 隐含 g → 贵；反之 → 便宜。",
+      "三把尺子并用：PE（稳定盈利）· PB（银行地产重资产）· 反向 DCF（任何公司，最诚实）",
+      "周期股 PE 最低时最危险：顶部利润最大 → 分母最大 → 看起来最便宜。"
+    ],
+    check: [
+      "算出某公司「隐含未来 5 年增速」，写出你认为的合理增速，两者差多少",
+      "举一家具体公司解释周期股 PE 陷阱",
+      "一句话说清安全边际为什么必要（标准答案：因为我的假设一定会有错）"
+    ],
+    practice: [
+      "同一家公司，PE / PB / 反向 DCF 各给一个价格区间",
+      "解释三个数为什么不一样——差异本身就是学习点",
+      "写下：我愿意在 ___ 元买入，因为隐含增速 ___%，我能接受的最低是 ___%"
+    ],
+    pitfall: [
+      "把 DCF 当精确计算（它是敏感性分析工具）",
+      "用 PEG 给周期股估值",
+      "只看 PE 不看利润质量（一次性收益会压低 PE）"
+    ]
+  },
+  3: {
+    method: [
+      "三个测试，全都可验证：",
+      "① 涨价测试：明天涨价 10%，客户会走吗？会走 = 没有定价权",
+      "② 对手现金流测试：对手经营现金流长期为负 = 全行业在烧钱换份额",
+      "③ 五年死亡测试：写下最可能杀死它的三件事，每件配一个先行指标",
+      "护城河只看证据：毛利率能否维持 5 年、ROIC 是否持续 >15%、客户流失率、市占率变化。",
+      "读研报只抄它「提出了什么问题」和「数据来自哪」，结论直接跳过。"
+    ],
+    check: [
+      "三条死因，每条配一个可观察的先行指标——没指标的不算数",
+      "说清谁在付钱、为什么付、能不能不付",
+      "画出产业链，指出谁在垫资、谁在收现金"
+    ],
+    practice: [
+      "找 1 份 ≥30 页券商深度研报，只抄它的提问清单 + 你的疑问",
+      "对比同行业 2 家的毛利率与 ROIC 五年趋势，解释差异来源",
+      "做一次涨价测试的思想实验，写下你会怎么验证"
+    ],
+    pitfall: [
+      "把「增长快」当护城河——那是给对手发邀请函",
+      "把「政策支持」当护城河（政策也会转向）",
+      "用故事代替数据（「技术很牛」牛在哪？能量化吗）"
+    ]
+  },
+  4: {
+    method: [
+      "这个模块不能靠读书学会，只能观察自己。",
+      "① 情绪日志：每次想操作，记 时间 / 触发事件 / 身体感受 / 打算做什么",
+      "② 历史推演：对着 2015 杠杆牛、2021 抱团、最近一次急跌的 K 线问「我会在哪天卖」，再看那天之后发生了什么",
+      "③ 读《投资最重要的事》，每章写一句「这章在说我会犯什么错」",
+      "情绪有固定模式，只是你以前没记录。"
+    ],
+    check: [
+      "每笔亏损能归类：判断错（事实变了）还是情绪错（事实没变我慌了）",
+      "三个具体的情绪触发点——「我容易贪婪」不算，「看到别人晒收益我会加仓」才算",
+      "能解释均值回归为什么长期有效、短期无效"
+    ],
+    practice: [
+      "写一次「如果重来」复盘：决策 / 当时信息 / 判断 / 结果 / 错在哪一步（信息不足·推理错·情绪干扰·运气）/ 下次怎么做"
+    ],
+    pitfall: [
+      "把「我拿得住」当能力——只是还没遇到大跌",
+      "用后视镜证明自己判断对",
+      "只复盘亏损，不复盘盈利（盈利里才藏着运气）"
+    ]
+  },
+  5: {
+    method: [
+      "① 仓位：单只上限 = 它归零也不影响生活的比例，学生阶段 ≤ 20%",
+      "② 相关性：按「同一个驱动因素」归类，同组视为一个仓位——买五家新能源不是分散，是一个仓位做五倍",
+      "③ 最大回撤：算历史最高到最低的跌幅，然后问「跌这么多我会不会卖」",
+      "④ 杠杆：跌 50% 要涨 100% 才回本，而且会被强平——剥夺你等待的权利"
+    ],
+    check: [
+      "写下三条硬规则：单只上限 / 总仓位上限 / 必须卖出的条件",
+      "能算出自己组合的历史最大回撤",
+      "能解释为什么买十只白酒不是分散"
+    ],
+    practice: [
+      "用 stocklab 筛出的 10 家做虚拟组合，分配权重合计 100%",
+      "算加权后的负债率与现金流/净利比",
+      "改成「每只 10%」再算一次，对比集中 vs 等权的差异"
+    ],
+    pitfall: [
+      "把「分散」理解成「买很多只」",
+      "亏损后加仓摊平——这是加倍下注，不是风险管理",
+      "只有买入理由，没有卖出规则"
+    ]
+  },
+  6: {
+    method: [
+      "一年 3 家，不是 30 家。深度来自跟踪时间，不来自覆盖数量。",
+      "每份 3000 字，固定五段：生意是什么 / 钱怎么转 / 护城河的证据 / 估值区间 / 我可能错在哪",
+      "决策日志四行：买什么 / 为什么 / 预期 / 何时认错——每次买卖前写，事后不许改",
+      "每季度读 3 份年报，同一批公司看变化。变化比绝对值有信息量。"
+    ],
+    check: [
+      "能写出一份完全不引用他人观点的分析（全篇没有「某券商认为」）",
+      "决策日志连续 3 个月未断",
+      "能具体说出「最可能错在哪」——写「可能判断错了」不算，要写「明年毛利率跌破 30% 说明护城河判断是错的」"
+    ],
+    practice: [
+      "本周就开第一份，先写第 1 段「生意是什么」，不超过 500 字",
+      "把上周的一页纸直接扩写成第 2、3 段"
+    ],
+    pitfall: [
+      "写得像研报摘要（全是别人的话）",
+      "只写买入理由，不写证伪条件",
+      "换公司太勤，永远停在第一年"
+    ]
+  }
+};
+
+function buildGuide(g){
+  const box = document.createElement("div");
+  box.className = "guide";
+  box.hidden = true;
+  [["方法", g.method], ["自检 · 过了才进下一模块", g.check],
+   ["实践", g.practice], ["别踩", g.pitfall]].forEach(([label, items]) => {
+    if(!items || !items.length) return;
+    const h = document.createElement("div");
+    h.className = "guide-h";
+    h.textContent = label;
+    box.appendChild(h);
+    const ul = document.createElement("ul");
+    ul.className = "guide-list";
+    items.forEach(x => {
+      const li = document.createElement("li");
+      li.textContent = x;
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  });
+  return box;
+}
+
+/* =========================================================
+   查财报：产品 → 上市公司 → 代码 → 对应的官方披露网站
+   只做深链接跳转（用系统浏览器打开），不在 App 内抓取
+   ========================================================= */
+const FILINGS = [
+  ["金山办公", "688111", "A", "WPS"],
+  ["科大讯飞", "002230", "A", "讯飞输入法"],
+  ["东方财富", "300059", "A", "天天基金"],
+  ["同花顺", "300033", "A", "同花顺"],
+  ["海康威视", "002415", "A", "萤石"],
+  ["三六零",   "601360", "A", "360 安全卫士"],
+  ["腾讯控股", "00700", "HK", "微信 / QQ"],
+  ["阿里巴巴", "09988", "HK", "淘宝 / 支付宝"],
+  ["美团",     "03690", "HK", "美团外卖"],
+  ["小米集团", "01810", "HK", "小米手机 / 米家"],
+  ["京东集团", "09618", "HK", "京东"],
+  ["快手",     "01024", "HK", "快手"],
+  ["哔哩哔哩", "09626", "HK", "B 站"],
+  ["知乎",     "02390", "HK", "知乎"]
+];
+
+function filingUrl(code, market){
+  if(market === "A"){
+    return "https://www.cninfo.com.cn/new/fulltextSearch?keyWord=" + encodeURIComponent(code);
+  }
+  return "https://www1.hkexnews.hk/search/titlesearch.xhtml?lang=zh";
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  return Promise.resolve();
+}
+
+function renderFilings(){
+  const q = ($("#finSearch").value || "").trim().toLowerCase();
+  const wrap = $("#finList");
+  wrap.innerHTML = "";
+  const hits = FILINGS.filter(f =>
+    !q || f[0].toLowerCase().includes(q) || f[1].includes(q) || f[3].toLowerCase().includes(q));
+
+  if(!hits.length){
+    wrap.innerHTML = '<div class="fin-note">没找到。试试公司名或代码。</div>';
+    return;
+  }
+
+  hits.forEach(([name, code, market, product]) => {
+    const row = document.createElement("div");
+    row.className = "fin";
+    row.innerHTML = '<span class="fin-nm"></span><span class="fin-meta"></span>' +
+                    '<button class="fin-copy">复制</button><button class="fin-go">打开 ›</button>';
+    row.querySelector(".fin-nm").textContent = name;
+    row.querySelector(".fin-meta").textContent =
+      `${code} · ${product} · ${market === "A" ? "巨潮" : "披露易"}`;
+
+    const copyBtn = row.querySelector(".fin-copy");
+    if(market === "A"){
+      copyBtn.remove();                       // A 股搜索词会自动带上，不需要复制
+    }else{
+      copyBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        copyText(code);
+        toast(`已复制 ${code}`);
+      });
+    }
+
+    row.querySelector(".fin-go").addEventListener("click", () => {
+      window.open(filingUrl(code, market), "_blank");
+      if(market === "A") toast(`已打开巨潮，搜索词 ${code}`);
+      else toast(`披露易已打开，粘贴 ${code} 即可`);
+    });
+    wrap.appendChild(row);
+  });
+}
 const KEY = "study_plan_v1";
 
 /* ---------- 工具 ---------- */
@@ -739,9 +1049,25 @@ function renderPlan(){
       </button>
       <div class="stage-body" hidden>
         <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="guide-slot"></div>
         <ul class="tasks"></ul>
       </div>`;
     el.querySelector(".stage-name").textContent = stage.name;
+
+    const slot = el.querySelector(".guide-slot");
+    const guide = (tr.id === "invest") ? GUIDES[stage.id] : null;
+    if(slot && guide){
+      const btn = document.createElement("button");
+      btn.className = "guide-toggle";
+      btn.textContent = "本模块怎么练（方法 / 自检 / 实践）";
+      const box = buildGuide(guide);
+      btn.addEventListener("click", () => {
+        box.hidden = !box.hidden;
+        btn.classList.toggle("open", !box.hidden);
+      });
+      slot.appendChild(btn);
+      slot.appendChild(box);
+    }
 
     const ul = el.querySelector(".tasks");
     stage.tasks.forEach(t => {
@@ -865,6 +1191,8 @@ document.querySelectorAll(".chip").forEach(c => {
   });
 });
 $("#btnCheckin").addEventListener("click", checkin);
+$("#finSearch").addEventListener("input", renderFilings);
+renderFilings();
 
 document.querySelectorAll(".tab").forEach(t => {
   t.addEventListener("click", () => {
