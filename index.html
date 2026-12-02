@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>学习打卡 · AI 应用工程师</title>
+<title>学习打卡 · AI 应用工程师 + 投资</title>
 <meta name="theme-color" content="#4F46E5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -47,8 +47,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   position:relative;overflow:hidden;
 }
 .hero::after{
-  content:"";position:absolute;width:220px;height:220px;border-radius:50%;
-  background:rgba(255,255,255,.12);right:-70px;top:-90px;
+  content:"";position:absolute;width:240px;height:240px;border-radius:50%;
+  background:rgba(255,255,255,.10);right:-90px;top:-145px;
 }
 .hero::before{
   content:"";position:absolute;width:140px;height:140px;border-radius:50%;
@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .stat span{font-size:11px;opacity:.8;white-space:nowrap}
 
 /* ---------- 主体 ---------- */
-main{padding:0 14px calc(96px + env(safe-area-inset-bottom));margin-top:-38px;position:relative;z-index:2}
+main{padding:0 14px calc(108px + env(safe-area-inset-bottom, 0px));margin-top:-38px;position:relative;z-index:2}
 .card{
   background:var(--card);border-radius:22px;box-shadow:var(--shadow);
   padding:18px;margin-bottom:14px;
@@ -172,7 +172,7 @@ main{padding:0 14px calc(96px + env(safe-area-inset-bottom));margin-top:-38px;po
 /* 底部导航 */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:20;
-  padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  padding:8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
   background:var(--card);
   border-top:1px solid var(--line);
   display:flex;max-width:520px;margin:0 auto;
@@ -198,6 +198,22 @@ main{padding:0 14px calc(96px + env(safe-area-inset-bottom));margin-top:-38px;po
 @keyframes none{}
 
 .sec-label{font-size:12px;color:var(--sub);font-weight:600;margin:4px 6px 8px}
+
+/* ---------- 新增：双线切换 ---------- */
+.seg{display:flex;gap:6px;background:var(--card);border-radius:16px;padding:5px;box-shadow:var(--shadow);margin-bottom:12px}
+.seg button{
+  flex:1;min-width:0;padding:10px 6px;border-radius:12px;font-size:12.5px;font-weight:700;
+  color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seg button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+
+.track-tag{
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;
+  background:rgba(79,70,229,.10);color:var(--brand);flex:0 0 auto;
+}
+.track-tag.iv{background:rgba(16,185,129,.12);color:#0E9F6E}
+
+
 @media (min-width:520px){ .app{box-shadow:0 0 60px rgba(0,0,0,.08)} }
 </style>
 </head>
@@ -271,12 +287,15 @@ main{padding:0 14px calc(96px + env(safe-area-inset-bottom));margin-top:-38px;po
 
     <!-- 路线 -->
     <section class="view" id="view-plan">
-      <div id="stageList" style="padding-top:46px"></div>
+      <div style="padding-top:46px">
+        <div class="seg" id="trackSeg"></div>
+        <div id="stageList"></div>
+      </div>
     </section>
 
     <!-- 统计 -->
     <section class="view" id="view-stats">
-      <div class="big-grid">
+      <div class="big-grid" style="margin-top:46px">
         <div class="big"><b id="b-week">0</b><span>本周 / 小时</span></div>
         <div class="big"><b id="b-best">0</b><span>最长连续</span></div>
         <div class="big"><b id="b-done">0</b><span>已完成项</span></div>
@@ -322,86 +341,151 @@ main{padding:0 14px calc(96px + env(safe-area-inset-bottom));margin-top:-38px;po
 
 <script>
 /* =========================================================
-   数据：8 个阶段 / 88 个任务，和你 docx 的学习路线一致
+   两条学习线，共用一个 App
+   - ai     : AI 应用工程师主线（原来的 8 阶段 88 项，内容未改动）
+   - invest : 投资学习副线（6 阶段 40 项，每周 1–4 小时，不和主线抢时间）
+   数据仍存 localStorage 的 study_plan_v1，旧数据自动迁移，进度不丢
    ========================================================= */
-const SEED = [
-  ["Python 入门与电脑基本功","大一上（现在～寒假）","能用 Python 写出 200 行左右的小程序，会用命令行和 Git。",[
-    ["变量与数据类型",1],["条件与循环",1],["函数",1],["列表与字典",1],["文件读写",1],["异常处理",1],
-    ["类与对象   ← 你现在在这里",0],
-    ["命令行基本操作（进入目录 / 新建删除 / 运行程序）",0],
-    ["Git 与 GitHub：提交并推送代码",0],
-    ["读完《Python编程：从入门到实践》基础部分",0],
-    ["把钱记账本上传到 GitHub",0],
-    ["不看教程，独立写出 100 行以上的小程序",0]
-  ]],
-  ["Python 进阶、网络与后端入门","大一寒假～大一下","理解程序之间怎么通过网络对话，用 FastAPI 写出带数据库的服务。",[
-    ["模块与包、虚拟环境（venv / uv）、pip 装库",0],["JSON 处理与类型注解",0],
-    ["HTTP 请求与响应、GET / POST、状态码",0],["用 requests 调用公开 API",0],
-    ["SQL 基础：建表、增删改查",0],["SQLite / MySQL 实操",0],
-    ["FastAPI：写接口、接收参数、返回 JSON",0],["Linux / WSL 里写代码、跑程序",0],
-    ["读完《图解HTTP》",0],["读完《SQL必知必会》",0],
-    ["项目：天气查询小工具（传 GitHub + README）",0],
-    ["项目：我的书架 FastAPI + SQLite 服务",0]
-  ]],
-  ["调用大模型 API、Prompt、工具调用","大一暑假","熟练调用大模型 API，做出第一个 AI 应用，彻底搞懂工具调用。",[
-    ["拿到 API Key，发出第一条消息",0],["理解 system / user / assistant 消息结构",0],
-    ["temperature、max_tokens、token 计费",0],["流式输出：一个字一个字出现",0],
-    ["Prompt 工程：指令、例子、分步思考、JSON 输出",0],["工具调用（Function Calling）完整流程",0],
-    ["安全习惯：API Key 放环境变量，不上传 GitHub",0],
-    ["项目：命令行聊天机器人（多轮 + 流式）",0],
-    ["项目：手写工具调用（查天气 + 计算器）",0],
-    ["项目：给聊天机器人加网页界面（Streamlit / Gradio）",0],
-    ["能画出工具调用流程，并讲给同学听",0]
-  ]],
-  ["后端工程化与 RAG","大二上","让 AI 基于自己的资料回答问题并给出处，同时具备部署上线能力。",[
-    ["异步编程 async / await",0],["Pydantic 数据校验",0],["PostgreSQL、Redis 缓存、日志",0],
-    ["Docker 打包应用并部署到云服务器",0],
-    ["RAG 全流程：解析 → 切分 → 向量化 → 入库",0],["检索、混合检索、Rerank 重排",0],
-    ["生成答案并标注原文出处",0],["手写一遍 RAG（Chroma）",0],["用 LlamaIndex 再写一遍",0],
-    ["读完《图解大模型》Embedding 与 RAG 章节",0],
-    ["★ 项目：校园知识库问答，部署上线",0],
-    ["准备 30 个测试问题，统计回答正确率",0]
-  ]],
-  ["Agent 与 MCP","大二下","先不用框架手写 Agent，再做 MCP Server 并接进自己的 Agent。",[
-    ["A1 不用框架，手写 Agent 循环",0],["A2 分清 Workflow 与 Agent 的边界",0],
-    ["A3 设计模式：提示链 / 路由 / 并行 / 编排 / 评估",0],["A4 ReAct：推理与行动交替",0],
-    ["A5 记忆：短期上下文 + 长期存库",0],["A6 上下文工程：每一步放什么进上下文",0],
-    ["A7 工具设计：名字、描述、参数怎么写才用得对",0],["A8 可靠性：最大步数、重试、危险操作前确认",0],
-    ["A9 用 LangGraph 重写一版",0],["A10 项目：研究助手 Agent（先手写，再框架）",0],
-    ["B1 先当用户：装 filesystem 等现成 Server 体验",0],
-    ["B2 读 modelcontextprotocol.io 入门与概念",0],["B3 用 FastMCP 写最小 Server",0],
-    ["B4 给 Server 加 Resources 与 Prompts",0],["B5 自己写 MCP Client，接到 A 步的 Agent",0],
-    ["B6 改 Streamable HTTP + Docker 部署 + 认证",0],["B7 ★ 项目：校园 MCP Server 开源",0]
-  ]],
-  ["多 Agent、评测与上线，拿到第一段实习","大二暑假～大三上","做出能写进简历的完整项目，有评测、能排查、清楚成本。",[
-    ["多 Agent 协作：主管-工人 / 流水线 / handoff",0],
-    ["理解多 Agent 的代价：token 翻倍、错误传递",0],
-    ["A2A 协议：Agent 与 Agent 之间的通信",0],
-    ["评测 Evals：测试集、规则打分、模型打分、人工抽查",0],
-    ["可观测性：用 Langfuse 记录输入输出、耗时、花费",0],
-    ["OWASP Top 10 for LLM Applications",0],
-    ["成本估算与优化：提示词缓存、小模型分流",0],
-    ["读完《AI Engineering》剩余章节",0],
-    ["★ 项目：多 Agent 研究助手（含评测集 + 对比单 Agent）",0],
-    ["简历：3 个 ★ 项目 + README + 架构图 + 演示视频",0],
-    ["投递第一段实习（中小公司 / 创业公司 / 实验室）",0]
-  ]],
-  ["暑期实习与求职","大三下～大四","大三下拿到大厂暑期实习，争取转正；没有转正就秋招。",[
-    ["LeetCode 热题 100 刷两遍（总计约 200 题）",0],
-    ["复习计算机基础：Python / 网络 / 操作系统 / 数据库",0],
-    ["复习 AI 应用：RAG 设计、工具调用失败、MCP 架构、多 Agent 取舍",0],
-    ["复习 AI 原理：Transformer、生成过程、微调",0],
-    ["简历一页纸：问题 + 技术 + 量化结果",0],
-    ["大三下 3～4 月：投递大厂暑期实习",0],
-    ["大三暑假：实习并争取转正",0],["大四上 8～10 月：秋招",0]
-  ]],
-  ["副线 · AI 原理与模型微调","大二～大三，每周 3～4 小时","懂原理、面试答得上来、能完成一次微调。副线不抢主线时间。",[
-    ["机器学习基础：回归、分类、梯度下降、过拟合、评价指标",0],
-    ["深度学习：神经网络、反向传播、PyTorch",0],
-    ["大模型原理：Transformer、注意力、分词、预训练",0],
-    ["微调与部署：SFT、LoRA、DPO、Ollama / vLLM",0],
-    ["副线项目：LoRA 微调 Qwen，接入知识库对比效果",0]
-  ]]
+const TRACKS = [
+  {
+    id:"ai", name:"AI 应用工程师", short:"AI 主线", prefix:"s",
+    stages:[
+      ["Python 入门与电脑基本功","大一上（现在～寒假）","能用 Python 写出 200 行左右的小程序，会用命令行和 Git。",[
+        ["变量与数据类型",1],["条件与循环",1],["函数",1],["列表与字典",1],["文件读写",1],["异常处理",1],
+        ["类与对象   ← 你现在在这里",0],
+        ["命令行基本操作（进入目录 / 新建删除 / 运行程序）",0],
+        ["Git 与 GitHub：提交并推送代码",0],
+        ["读完《Python编程：从入门到实践》基础部分",0],
+        ["把钱记账本上传到 GitHub",0],
+        ["不看教程，独立写出 100 行以上的小程序",0]
+      ]],
+      ["Python 进阶、网络与后端入门","大一寒假～大一下","理解程序之间怎么通过网络对话，用 FastAPI 写出带数据库的服务。",[
+        ["模块与包、虚拟环境（venv / uv）、pip 装库",0],["JSON 处理与类型注解",0],
+        ["HTTP 请求与响应、GET / POST、状态码",0],["用 requests 调用公开 API",0],
+        ["SQL 基础：建表、增删改查",0],["SQLite / MySQL 实操",0],
+        ["FastAPI：写接口、接收参数、返回 JSON",0],["Linux / WSL 里写代码、跑程序",0],
+        ["读完《图解HTTP》",0],["读完《SQL必知必会》",0],
+        ["项目：天气查询小工具（传 GitHub + README）",0],
+        ["项目：我的书架 FastAPI + SQLite 服务",0]
+      ]],
+      ["调用大模型 API、Prompt、工具调用","大一暑假","熟练调用大模型 API，做出第一个 AI 应用，彻底搞懂工具调用。",[
+        ["拿到 API Key，发出第一条消息",0],["理解 system / user / assistant 消息结构",0],
+        ["temperature、max_tokens、token 计费",0],["流式输出：一个字一个字出现",0],
+        ["Prompt 工程：指令、例子、分步思考、JSON 输出",0],["工具调用（Function Calling）完整流程",0],
+        ["安全习惯：API Key 放环境变量，不上传 GitHub",0],
+        ["项目：命令行聊天机器人（多轮 + 流式）",0],
+        ["项目：手写工具调用（查天气 + 计算器）",0],
+        ["项目：给聊天机器人加网页界面（Streamlit / Gradio）",0],
+        ["能画出工具调用流程，并讲给同学听",0]
+      ]],
+      ["后端工程化与 RAG","大二上","让 AI 基于自己的资料回答问题并给出处，同时具备部署上线能力。",[
+        ["异步编程 async / await",0],["Pydantic 数据校验",0],["PostgreSQL、Redis 缓存、日志",0],
+        ["Docker 打包应用并部署到云服务器",0],
+        ["RAG 全流程：解析 → 切分 → 向量化 → 入库",0],["检索、混合检索、Rerank 重排",0],
+        ["生成答案并标注原文出处",0],["手写一遍 RAG（Chroma）",0],["用 LlamaIndex 再写一遍",0],
+        ["读完《图解大模型》Embedding 与 RAG 章节",0],
+        ["★ 项目：校园知识库问答，部署上线",0],
+        ["准备 30 个测试问题，统计回答正确率",0]
+      ]],
+      ["Agent 与 MCP","大二下","先不用框架手写 Agent，再做 MCP Server 并接进自己的 Agent。",[
+        ["A1 不用框架，手写 Agent 循环",0],["A2 分清 Workflow 与 Agent 的边界",0],
+        ["A3 设计模式：提示链 / 路由 / 并行 / 编排 / 评估",0],["A4 ReAct：推理与行动交替",0],
+        ["A5 记忆：短期上下文 + 长期存库",0],["A6 上下文工程：每一步放什么进上下文",0],
+        ["A7 工具设计：名字、描述、参数怎么写才用得对",0],["A8 可靠性：最大步数、重试、危险操作前确认",0],
+        ["A9 用 LangGraph 重写一版",0],["A10 项目：研究助手 Agent（先手写，再框架）",0],
+        ["B1 先当用户：装 filesystem 等现成 Server 体验",0],
+        ["B2 读 modelcontextprotocol.io 入门与概念",0],["B3 用 FastMCP 写最小 Server",0],
+        ["B4 给 Server 加 Resources 与 Prompts",0],["B5 自己写 MCP Client，接到 A 步的 Agent",0],
+        ["B6 改 Streamable HTTP + Docker 部署 + 认证",0],["B7 ★ 项目：校园 MCP Server 开源",0]
+      ]],
+      ["多 Agent、评测与上线，拿到第一段实习","大二暑假～大三上","做出能写进简历的完整项目，有评测、能排查、清楚成本。",[
+        ["多 Agent 协作：主管-工人 / 流水线 / handoff",0],
+        ["理解多 Agent 的代价：token 翻倍、错误传递",0],
+        ["A2A 协议：Agent 与 Agent 之间的通信",0],
+        ["评测 Evals：测试集、规则打分、模型打分、人工抽查",0],
+        ["可观测性：用 Langfuse 记录输入输出、耗时、花费",0],
+        ["OWASP Top 10 for LLM Applications",0],
+        ["成本估算与优化：提示词缓存、小模型分流",0],
+        ["读完《AI Engineering》剩余章节",0],
+        ["★ 项目：多 Agent 研究助手（含评测集 + 对比单 Agent）",0],
+        ["简历：3 个 ★ 项目 + README + 架构图 + 演示视频",0],
+        ["投递第一段实习（中小公司 / 创业公司 / 实验室）",0]
+      ]],
+      ["暑期实习与求职","大三下～大四","大三下拿到大厂暑期实习，争取转正；没有转正就秋招。",[
+        ["LeetCode 热题 100 刷两遍（总计约 200 题）",0],
+        ["复习计算机基础：Python / 网络 / 操作系统 / 数据库",0],
+        ["复习 AI 应用：RAG 设计、工具调用失败、MCP 架构、多 Agent 取舍",0],
+        ["复习 AI 原理：Transformer、生成过程、微调",0],
+        ["简历一页纸：问题 + 技术 + 量化结果",0],
+        ["大三下 3～4 月：投递大厂暑期实习",0],
+        ["大三暑假：实习并争取转正",0],["大四上 8～10 月：秋招",0]
+      ]],
+      ["副线 · AI 原理与模型微调","大二～大三，每周 3～4 小时","懂原理、面试答得上来、能完成一次微调。副线不抢主线时间。",[
+        ["机器学习基础：回归、分类、梯度下降、过拟合、评价指标",0],
+        ["深度学习：神经网络、反向传播、PyTorch",0],
+        ["大模型原理：Transformer、注意力、分词、预训练",0],
+        ["微调与部署：SFT、LoRA、DPO、Ollama / vLLM",0],
+        ["副线项目：LoRA 微调 Qwen，接入知识库对比效果",0]
+      ]]
+    ]
+  },
+  {
+    id:"invest", name:"投资学习", short:"投资副线", prefix:"iv",
+    stages:[
+      ["看懂财报","第 1–8 周 · 每周 3–4 小时","能独立读完一份年报，说清它靠什么赚钱、钱有没有真收回来。",[
+        ["三张表分别回答什么问题（利润 / 资产 / 现金）",0],
+        ["利润表：营业收入 → 毛利率 → 净利率，逐行看懂",0],
+        ["资产负债表：先只看「货币资金」和「有息负债」",0],
+        ["现金流量表：经营 / 投资 / 筹资 三类现金流的正负组合",0],
+        ["净利润 vs 经营现金流：为什么后者更难造假",0],
+        ["应收账款与存货：增长是好事还是坏事",0],
+        ["商誉与减值：并购留下的一颗雷",0],
+        ["有息负债 vs 经营性负债：占款不是欠债",0],
+        ["用 stocklab.py 把 5 家公司的数字和年报对上",0],
+        ["读完《手把手教你读财报》",0],
+        ["★ 练习：任选一家公司，30 分钟讲清四件事",0]
+      ]],
+      ["估值：知道贵和便宜","第 9–12 周 · 每周 3 小时","能把股价翻译成「市场预期它未来五年增长多少」。",[
+        ["PE 的适用与陷阱：周期股 PE 越低越危险",0],
+        ["PB：银行、地产这类重资产怎么用",0],
+        ["PEG 与成长股，以及它的失效边界",0],
+        ["自由现金流：经营现金流 − 资本开支",0],
+        ["DCF 的真实用途：反推市场隐含预期，不是算精确值",0],
+        ["安全边际：为什么一定要等到打折",0],
+        ["★ 练习：算出某公司当前价隐含的未来 5 年增速",0]
+      ]],
+      ["商业模式与行业","第 13–20 周 · 每周 2–3 小时","能回答：这家公司五年后可能被什么杀死。",[
+        ["护城河的五种类型：成本 / 网络 / 转换成本 / 品牌 / 牌照",0],
+        ["定价权从哪里来",0],
+        ["行业生命周期与渗透率拐点",0],
+        ["供需周期：存储、面板、猪周期是怎么杀人的",0],
+        ["产业链位置与议价能力（谁在垫资、谁在收现金）",0],
+        ["读一份券商深度研报，只学它「怎么提问」",0],
+        ["★ 练习：写出你选的公司「五年后可能被什么杀死」",0]
+      ]],
+      ["市场与人","第 21–24 周 · 每周 2 小时","能把自己每笔亏损归类成「判断错」还是「情绪错」。",[
+        ["价格短期为什么偏离价值",0],
+        ["均值回归与周期：树不会长到天上",0],
+        ["群体心理：为什么人总在最低点卖出",0],
+        ["写下三个让你想立刻操作的情绪触发点",0],
+        ["读完《投资最重要的事》",0]
+      ]],
+      ["组合与风险","第 25–26 周 · 每周 2 小时","写下自己的仓位规则和卖出条件，并执行满 3 个月。",[
+        ["仓位：单只上限怎么定",0],
+        ["相关性：买十只白酒不是分散",0],
+        ["最大回撤：先算出自己能忍多少",0],
+        ["为什么不能加杠杆（数学上的不对称）",0],
+        ["★ 写下自己的仓位规则 + 卖出条件",0]
+      ]],
+      ["长期实践","第 27 周起 · 每周 1–2 小时","一年后的检验：能不引用他人观点，写出一份公司分析。",[
+        ["★ 一年做透 3 家公司，各写 3000 字",0],
+        ["每次买卖前写四行决策日志（买什么/为什么/预期/何时认错）",0],
+        ["每周复盘一次：这周的操作来自新信息还是情绪",0],
+        ["每季度读 3 份年报",0],
+        ["★ 一年后：独立写出一份不引用他人观点的公司分析",0]
+      ]]
+    ]
+  }
 ];
 
 const KEY = "study_plan_v1";
@@ -425,44 +509,78 @@ function fmtDate(iso){
 
 /* ---------- 状态 ---------- */
 function buildSeed(){
-  return {
-    stages: SEED.map((s, i) => ({
-      id: i + 1,
-      name: s[0],
-      period: s[1],
-      goal: s[2],
-      tasks: s[3].map((t, j) => ({
-        id: `s${i+1}t${j+1}`,
-        title: t[0],
-        done: !!t[1],
-        doneDate: ""
+  const tracks = {};
+  TRACKS.forEach(t => {
+    tracks[t.id] = {
+      id: t.id, name: t.name, short: t.short,
+      stages: t.stages.map((s, i) => ({
+        id: i + 1,
+        name: s[0],
+        period: s[1],
+        goal: s[2],
+        tasks: s[3].map((x, j) => ({
+          id: `${t.prefix}${i+1}t${j+1}`,
+          title: x[0],
+          done: !!x[1],
+          doneDate: ""
+        }))
       }))
-    })),
-    records: {}
-  };
+    };
+  });
+  return { version: 2, tracks, records: {} };
 }
+
 function load(){
   try{
     const raw = localStorage.getItem(KEY);
     if(!raw) return buildSeed();
     const data = JSON.parse(raw);
-    if(!data.stages || !data.stages.length) return buildSeed();
-    return data;
-  }catch(e){ return buildSeed(); }
+
+    // v2：已经是新结构，补齐后来新增的线
+    if(data && data.tracks){
+      const seed = buildSeed();
+      Object.keys(seed.tracks).forEach(k => {
+        if(!data.tracks[k]) data.tracks[k] = seed.tracks[k];
+      });
+      if(!data.records) data.records = {};
+      return data;
+    }
+
+    // v1 旧数据：只有 {stages, records}，把进度原样搬进 AI 线，再补上投资线
+    if(data && data.stages && data.stages.length){
+      const seed = buildSeed();
+      seed.tracks.ai.stages = data.stages;
+      seed.records = data.records || {};
+      return seed;
+    }
+  }catch(e){}
+  return buildSeed();
 }
 let state = load();
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
 }
 
+let activeTrack = "ai";
+
 /* ---------- 计算 ---------- */
-function allTasks(){
-  return state.stages.flatMap(s => s.tasks);
-}
+function trackList(){ return Object.values(state.tracks); }
+function tasksOf(tr){ return tr.stages.flatMap(s => s.tasks); }
+function allTasks(){ return trackList().flatMap(tr => tasksOf(tr)); }
 function doneCount(){ return allTasks().filter(t => t.done).length; }
 function totalCount(){ return allTasks().length; }
 function stageDone(s){ return s.tasks.filter(t => t.done).length; }
 function todayDone(){ return allTasks().filter(t => t.doneDate === TODAY).length; }
+function firstOpenStage(tr){ return tr.stages.find(s => stageDone(s) < s.tasks.length); }
+function findTask(id){
+  for(const tr of trackList()){
+    for(const s of tr.stages){
+      const t = s.tasks.find(x => x.id === id);
+      if(t) return { t, s, tr };
+    }
+  }
+  return null;
+}
 
 function streak(){
   let n = 0, d = new Date();
@@ -523,24 +641,31 @@ function renderToday(){
     ? `今日已完成 <b>${todayDone()}</b> 项任务${rec.note ? " · " + rec.note : ""}`
     : `今日已完成 <b>${todayDone()}</b> 项任务`;
 
-  // 接下来：第一个未完成的阶段里，前 3 个未完成任务
-  let stage = state.stages.find(s => stageDone(s) < s.tasks.length);
+  // 两条线各取 2 项，避免一条线把另一条挤掉
   const nextList = $("#nextList");
   nextList.innerHTML = "";
-  if(!stage){
-    $("#nextStage").textContent = "全部完成";
-    nextList.innerHTML = '<li class="next-empty">88 项全部完成，去投简历吧。</li>';
-    return;
-  }
-  $("#nextStage").textContent = `第 ${stage.id} 步 · ${stageDone(stage)}/${stage.tasks.length}`;
-  stage.tasks.filter(t => !t.done).slice(0, 3).forEach(t => {
-    const li = document.createElement("li");
-    li.className = "next-item" + (t.done ? " done" : "");
-    li.innerHTML = `<span class="dot-check">✓</span><span class="t"></span>`;
-    li.querySelector(".t").textContent = t.title;
-    li.addEventListener("click", () => toggleTask(t.id));
-    nextList.appendChild(li);
+  const hints = [];
+  let shown = 0;
+
+  trackList().forEach(tr => {
+    const st = firstOpenStage(tr);
+    if(!st){ hints.push(tr.short + " 已完成"); return; }
+    hints.push(`${tr.short} ${stageDone(st)}/${st.tasks.length}`);
+    st.tasks.filter(t => !t.done).slice(0, 2).forEach(t => {
+      const li = document.createElement("li");
+      li.className = "next-item" + (t.done ? " done" : "");
+      li.innerHTML = `<span class="dot-check">✓</span><span class="t"></span>`;
+      li.querySelector(".t").textContent = t.title;
+      li.insertAdjacentHTML("beforeend",
+        `<span class="track-tag${tr.id === "invest" ? " iv" : ""}">${tr.short}</span>`);
+      li.addEventListener("click", () => toggleTask(t.id));
+      nextList.appendChild(li);
+      shown++;
+    });
   });
+
+  if(!shown) nextList.innerHTML = '<li class="next-empty">两条线全部完成，去写简历吧。</li>';
+  $("#nextStage").textContent = hints.join(" · ");
 
   const recent = $("#recentList");
   recent.innerHTML = "";
@@ -568,13 +693,36 @@ function renderToday(){
   });
 }
 
+function renderSeg(){
+  const seg = $("#trackSeg");
+  seg.innerHTML = "";
+  trackList().forEach(tr => {
+    const done = tasksOf(tr).filter(t => t.done).length;
+    const total = tasksOf(tr).length;
+    const b = document.createElement("button");
+    b.className = activeTrack === tr.id ? "on" : "";
+    b.textContent = `${tr.short} ${done}/${total}`;
+    b.addEventListener("click", () => {
+      activeTrack = tr.id;
+      renderSeg();
+      renderPlan();
+    });
+    seg.appendChild(b);
+  });
+}
+
 function renderPlan(){
+  const tr = state.tracks[activeTrack];
   const wrap = $("#stageList");
   wrap.innerHTML = "";
-  state.stages.forEach(stage => {
+  if(!tr) return;
+
+  const curStage = firstOpenStage(tr);
+
+  tr.stages.forEach(stage => {
     const done = stageDone(stage);
     const pct = Math.round(done / stage.tasks.length * 100);
-    const cur = stage.id === (state.stages.find(s => stageDone(s) < s.tasks.length) || {}).id;
+    const cur = curStage && stage.id === curStage.id;
 
     const el = document.createElement("div");
     el.className = "stage" + (cur ? " cur" : "");
@@ -648,29 +796,39 @@ function renderStats(){
 
   const list = $("#stageProgress");
   list.innerHTML = "";
-  state.stages.forEach(s => {
-    const pct = Math.round(stageDone(s) / s.tasks.length * 100);
-    const li = document.createElement("li");
-    li.className = "mini";
-    li.innerHTML = `<span class="nm"></span>
-                    <span class="track"><i style="width:${pct}%"></i></span>
-                    <span class="pc">${pct}%</span>`;
-    li.querySelector(".nm").textContent = `第 ${s.id} 步 · ${s.name}`;
-    list.appendChild(li);
+  trackList().forEach(tr => {
+    const head = document.createElement("li");
+    head.className = "sec-label";
+    head.style.cssText = "list-style:none;padding-top:12px";
+    head.textContent = tr.name;
+    list.appendChild(head);
+
+    tr.stages.forEach(s => {
+      const pct = Math.round(stageDone(s) / s.tasks.length * 100);
+      const li = document.createElement("li");
+      li.className = "mini";
+      li.innerHTML = `<span class="nm"></span>
+                      <span class="track"><i style="width:${pct}%"></i></span>
+                      <span class="pc">${pct}%</span>`;
+      li.querySelector(".nm").textContent = `第 ${s.id} 步 · ${s.name}`;
+      list.appendChild(li);
+    });
   });
 }
 
 function renderAll(){
   renderHeader();
   renderToday();
+  renderSeg();
   renderPlan();
   renderStats();
 }
 
 /* ---------- 行为 ---------- */
 function toggleTask(id){
-  const t = allTasks().find(x => x.id === id);
-  if(!t) return;
+  const hit = findTask(id);
+  if(!hit) return;
+  const { t } = hit;
   t.done = !t.done;
   t.doneDate = t.done ? TODAY : "";
   save();
@@ -733,6 +891,7 @@ $("#btnExport").addEventListener("click", () => {
 $("#btnReset").addEventListener("click", () => {
   if(confirm("确定清空所有进度和打卡记录吗？此操作不可恢复。")){
     state = buildSeed();
+    activeTrack = "ai";
     save();
     renderAll();
     toast("已重置");
